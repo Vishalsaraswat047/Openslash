@@ -1,0 +1,9 @@
+{
+  "title": "OpenSlash — The Personal AI Operating System",
+  "collections": {
+    "enquiries": {
+      "rule": "private-inbox",
+      "fields": ["name", "email", "company", "enquiryType", "message"]
+    }
+  }
+}
