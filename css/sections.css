@@ -74,6 +74,26 @@
   position: relative;
   height: clamp(360px, 43vw, 610px);
   margin-right: clamp(-24px, -2vw, 0px);
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: radial-gradient(85% 80% at 50% 42%, #2b2848 0%, #16151f 55%, #0a0a0e 100%);
+  overflow: hidden;
+  box-shadow: 0 60px 100px -56px rgba(14, 14, 17, 0.6), 0 30px 50px -40px rgba(106, 88, 240, 0.45);
+}
+.hero-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask: radial-gradient(60% 60% at 50% 45%, transparent 30%, #000 100%);
+  mask: radial-gradient(60% 60% at 50% 45%, transparent 30%, #000 100%);
+  pointer-events: none;
+}
+.hero-visual .stage-poster__ring {
+  background: radial-gradient(circle, transparent 0 52%, #a9aebb 53% 70%, transparent 71%) border-box;
+  opacity: 0.5;
 }
 .hero-visual canvas {
   position: absolute;
@@ -95,7 +115,7 @@
 .stage-glow {
   position: absolute;
   inset: 8% -4% -8% -4%;
-  background: radial-gradient(closest-side, rgba(106, 88, 240, 0.18), rgba(106, 88, 240, 0.05) 55%, transparent 76%);
+  background: radial-gradient(closest-side, rgba(106, 88, 240, 0.32), rgba(106, 88, 240, 0.08) 55%, transparent 76%);
   filter: blur(8px);
   pointer-events: none;
   z-index: 1;
@@ -332,7 +352,7 @@
 .ring-stage {
   position: relative;
   aspect-ratio: 1 / 1.06;
-  background: radial-gradient(85% 80% at 50% 42%, #1d1c2c 0%, #121118 55%, #0b0b0f 100%);
+  background: radial-gradient(85% 80% at 50% 42%, #2b2848 0%, #16151f 55%, #0b0b0f 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -1023,7 +1043,7 @@
   .hero-visual {
     order: 2;
     height: clamp(330px, 72vw, 520px);
-    margin-inline: calc(var(--pad) * -0.5);
+    margin-inline: 0;
   }
   .spec-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -14,25 +14,25 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const FINISH = {
   silver: {
     map: 'silver',
-    color: 0xf1f3f7,
-    colorCore: 0xc6cad3,
-    metalness: 0.84,
-    roughness: 0.27,
-    clearcoat: 0.22,
+    color: 0xcfd3db,
+    colorCore: 0xafb4c0,
+    metalness: 0.9,
+    roughness: 0.24,
+    clearcoat: 0.15,
     clearcoatRoughness: 0.2,
-    envMapIntensity: 1.3,
-    anisotropy: 0.5,
+    envMapIntensity: 1.2,
+    anisotropy: 0,
   },
   black: {
     map: 'black',
-    color: 0xffffff,
-    colorCore: 0xe9ecf3,
-    metalness: 0.6,
-    roughness: 0.2,
+    color: 0x6f727c,
+    colorCore: 0x9aa0ac,
+    metalness: 0.9,
+    roughness: 0.24,
     clearcoat: 0.9,
     clearcoatRoughness: 0.1,
-    envMapIntensity: 1.5,
-    anisotropy: 0.3,
+    envMapIntensity: 1.7,
+    anisotropy: 0,
   },
 };
 
@@ -46,7 +46,7 @@ function makeEnvTexture(renderer, variant) {
 
   const room = new THREE.Mesh(
     new THREE.BoxGeometry(40, 40, 40),
-    new THREE.MeshBasicMaterial({ color: dark ? 0x0a0a0f : 0x9ea3af, side: THREE.BackSide })
+    new THREE.MeshBasicMaterial({ color: dark ? 0x0a0a0f : 0x606674, side: THREE.BackSide })
   );
   scene.add(room);
 
@@ -65,18 +65,20 @@ function makeEnvTexture(renderer, variant) {
     // dramatic dark studio: large soft-box above, cool strips, lavender kicker
     panel(16, 9, [0, 14, 1], [Math.PI / 2, 0, 0], 0xffffff, 5.2);
     panel(2.2, 16, [-13, 2, 3], [0, Math.PI / 2, 0], 0xdfe6ff, 7.5);
-    panel(1.4, 14, [13, 1, 2], [0, -Math.PI / 2, 0], 0xa493ff, 9.0);
+    panel(1.4, 14, [13, 1, 2], [0, -Math.PI / 2, 0], 0xa493ff, 6.0);
     panel(10, 3, [0, -9, 6], [-0.9, 0, 0], 0x5b5e6b, 1.4);
     panel(8, 8, [0, 3, 14], [0, 0, 0], 0xcfd4e6, 1.6);
     panel(12, 5, [-4, 8, -12], [Math.PI, 0, 0], 0x8f84ff, 4.0);
+    panel(11, 2.6, [0, 6.5, 9], [-0.6, 0, 0], 0xffffff, 5.6);
+    panel(4.5, 1.4, [-6, -1, 9], [0.1, 0.5, 0], 0xcdd6ff, 3.2);
   } else {
     // bright cool studio: big soft-box, wide ceiling bounce, subtle lavender edge
-    panel(22, 14, [0, 15, 2], [Math.PI / 2, 0, 0], 0xffffff, 3.6);
-    panel(3.0, 18, [-13, 2, 4], [0, Math.PI / 2, 0], 0xffffff, 5.5);
-    panel(2.0, 16, [13, 2, 2], [0, -Math.PI / 2, 0], 0xb3a6ff, 4.2);
+    panel(18, 11, [0, 15, 2], [Math.PI / 2, 0, 0], 0xffffff, 2.9);
+    panel(2.6, 18, [-13, 2, 4], [0, Math.PI / 2, 0], 0xffffff, 5.0);
+    panel(2.0, 16, [13, 2, 2], [0, -Math.PI / 2, 0], 0xb3a6ff, 3.6);
     panel(12, 4, [0, -10, 7], [-0.8, 0, 0], 0x5d6270, 1.2);
-    panel(10, 9, [1, 2, 14], [0, 0, 0], 0xe8eaf2, 1.5);
-    panel(14, 6, [-5, 9, -12], [Math.PI, 0, 0], 0xc9c2ff, 2.6);
+    panel(10, 9, [1, 2, 14], [0, 0, 0], 0xd9dce6, 0.9);
+    panel(14, 6, [-5, 9, -12], [Math.PI, 0, 0], 0xc9c2ff, 2.0);
   }
 
   const tex = pmrem.fromScene(scene, 0.02).texture;
@@ -155,7 +157,7 @@ function createSignals() {
     uniforms: {
       uTime: { value: 0 },
       uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
-      uColor: { value: new THREE.Color('#7c6cf2') },
+      uColor: { value: new THREE.Color('#a99cff') },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aStart;
@@ -197,40 +199,6 @@ function createSignals() {
 /* ------------------------------------------------------------------ */
 /* Geometry helpers                                                    */
 /* ------------------------------------------------------------------ */
-function splitByAxis(geometry, parts) {
-  const pos = geometry.attributes.position;
-  const nor = geometry.attributes.normal;
-  const uv = geometry.attributes.uv;
-  geometry.computeBoundingBox();
-  const minZ = geometry.boundingBox.min.z;
-  const maxZ = geometry.boundingBox.max.z;
-  const span = maxZ - minZ || 1;
-  const buckets = Array.from({ length: parts }, () => ({ p: [], n: [], u: [] }));
-
-  for (let i = 0; i < pos.count; i += 3) {
-    const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
-    let b = Math.floor(((cz - minZ) / span) * parts);
-    b = Math.max(0, Math.min(parts - 1, b));
-    const bucket = buckets[b];
-    for (let k = 0; k < 3; k++) {
-      const j = i + k;
-      bucket.p.push(pos.getX(j), pos.getY(j), pos.getZ(j));
-      bucket.n.push(nor.getX(j), nor.getY(j), nor.getZ(j));
-      if (uv) bucket.u.push(uv.getX(j), uv.getY(j));
-    }
-  }
-
-  return buckets.map((b, idx) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
-    if (b.u.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
-    g.computeBoundingSphere();
-    const midZ = minZ + ((idx + 0.5) / parts) * span;
-    return { geometry: g, z: midZ };
-  });
-}
-
 /* ------------------------------------------------------------------ */
 /* Scene factory                                                       */
 /* ------------------------------------------------------------------ */
@@ -245,14 +213,17 @@ function createScene(canvas) {
     antialias: true,
     alpha: true,
     powerPreference: 'high-performance',
+    // keep the single static frame for reduced-motion users (no continuous loop)
+    preserveDrawingBuffer: reduceMotion,
   });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isExploded ? 1.15 : 1.0;
+  renderer.toneMappingExposure = 1.12;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.environment = makeEnvTexture(renderer, isExploded ? 'dark' : 'light');
+  // both hero and ring scenes use the dramatic dark studio for crisp metallic contrast
+  scene.environment = makeEnvTexture(renderer, 'dark');
 
   const camera = new THREE.PerspectiveCamera(isExploded ? 26 : 27, 1, 0.1, 60);
   const camZ = isExploded ? 7.4 : 5.55;
@@ -267,20 +238,16 @@ function createScene(canvas) {
   else tilt.rotation.set(1.08, 0, 0.2);
 
   // --- lights (env map does most of the work, these add edge accents)
-  if (isExploded) {
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
-    key.position.set(-3, 4, 5);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0x9a8bff, 3.2);
-    rim.position.set(4, 1, -3);
-    scene.add(rim);
-  } else {
-    const key = new THREE.DirectionalLight(0xffffff, 1.4);
-    key.position.set(-2.5, 4, 5);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0xb1a4ff, 1.6);
-    rim.position.set(4, 1.5, -3);
-    scene.add(rim);
+  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(-3, 4, 5);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9a8bff, 3.2);
+  rim.position.set(4, 1, -3);
+  scene.add(rim);
+  if (!isExploded) {
+    const front = new THREE.DirectionalLight(0xdfe4ff, 0.9);
+    front.position.set(1.5, -2, 5);
+    scene.add(front);
   }
 
   // --- hero signals
@@ -437,72 +404,54 @@ function createScene(canvas) {
       envMapIntensity: 1.3,
       clearcoat: 0.22,
       clearcoatRoughness: 0.2,
-      anisotropy: 0.5,
-      anisotropyRotation: 0.4,
+      anisotropy: 0,
       ...opts,
     });
-
-  // Swap the finish (silver titanium <-> graphite black) on the full ring or the shell layers
-  function applyFinish(st, finish) {
-    const cfg = FINISH[finish] || FINISH.silver;
-    st.finish = finish;
-    if (!maps || !st.loaded) return;
-    const tex = maps[cfg.map];
-    const apply = (mat, colorHex) => {
-      mat.map = tex;
-      mat.color.setHex(colorHex);
-      mat.metalness = cfg.metalness;
-      mat.roughness = cfg.roughness;
-      mat.clearcoat = cfg.clearcoat;
-      mat.clearcoatRoughness = cfg.clearcoatRoughness;
-      mat.envMapIntensity = cfg.envMapIntensity;
-      mat.anisotropy = cfg.anisotropy;
-      mat.needsUpdate = true;
-    };
-    if (!st.isExploded) {
-      if (st.mesh) apply(st.mesh.material, cfg.color);
-    } else {
-      st.shellParts.forEach((part) => apply(part.material, part.userData.index === 0 ? cfg.color : cfg.colorCore));
-    }
-    st.dirty = true;
-  }
 
   function buildModel() {
     if (built || !geometry || !maps) return;
     built = true;
-    const scaleFactor = geometry.userData.scale || 1;
 
     if (!isExploded) {
-      const mesh = new THREE.Mesh(geometry, ringMaterial(0xf1f3f7));
+      const mesh = new THREE.Mesh(geometry, ringMaterial(0xcfd3db));
       mesh.scale.setScalar(0.86);
       tilt.add(mesh);
       state.mesh = mesh;
     } else {
-      const buckets = splitByAxis(geometry, 5);
+      // assembled state: one continuous, full-detail ring
+      const full = new THREE.Mesh(geometry, ringMaterial(0xcfd3db));
+      full.scale.setScalar(0.9);
+      tilt.add(full);
+      state.mesh = full;
+
+      // exploded state: five concentric functional layers, each a complete ring
+      const scales = [0.9, 0.81, 0.72, 0.63, 0.54];
       const mats = [
         ringMaterial(0xf3f5f9),                                               // 01 shell (finish-driven)
-        ringMaterial(0x272830, { roughness: 0.24, envMapIntensity: 1.2 }),   // 02 touch + sensor layer
+        ringMaterial(0x3b3e4a, { roughness: 0.24, envMapIntensity: 1.2 }),   // 02 touch + sensor layer
         ringMaterial(0x8c80f4, { roughness: 0.3 }),                          // 03 connectivity hardware
-        ringMaterial(0x4a4e5c, { roughness: 0.36, envMapIntensity: 1.1 }),   // 04 battery cell
+        ringMaterial(0x6d7484, { roughness: 0.36, envMapIntensity: 1.1 }),   // 04 battery cell
         ringMaterial(0xc6cad3, { roughness: 0.22 }),                         // 05 haptic core (finish-driven)
       ];
-      buckets.forEach((b, i) => {
-        const mesh = new THREE.Mesh(b.geometry, mats[i]);
-        mesh.scale.setScalar(0.9);
-        mesh.userData.z = b.z * scaleFactor * 0.9;
+      for (let i = 0; i < 5; i++) {
+        const mesh = new THREE.Mesh(geometry, mats[i]);
+        mesh.scale.setScalar(scales[i]);
         mesh.userData.index = i;
-        mesh.position.z = mesh.userData.z;
+        mesh.visible = false;
         tilt.add(mesh);
         state.parts.push(mesh);
         if (i === 0 || i === 4) state.shellParts.push(mesh);
-      });
+      }
+      state.showParts = false;
     }
 
     state.loaded = true;
     state.dirty = true;
     applyFinish(state, state.finish);
     canvas.classList.add('is-ready');
-    canvas.closest('[data-ring-stage]')?.classList.add('is-loaded');
+    const stage = canvas.closest('[data-ring-stage]');
+    stage?.classList.add('is-loaded');
+    stage?.parentElement?.classList.add('is-loaded');
     canvas.dispatchEvent(new CustomEvent('ring:ready', { bubbles: true }));
   }
 
@@ -558,11 +507,36 @@ function createScene(canvas) {
   return state;
 }
 
+/* Swap the finish (silver titanium <-> graphite black) on the full ring or the shell layers */
+function applyFinish(st, finish) {
+  const cfg = FINISH[finish] || FINISH.silver;
+  st.finish = finish;
+  const maps = st.textures;
+  if (!maps || !st.loaded) return;
+  const tex = maps[cfg.map];
+  const apply = (mat, colorHex) => {
+    mat.map = tex;
+    mat.color.setHex(colorHex);
+    mat.metalness = cfg.metalness;
+    mat.roughness = cfg.roughness;
+    mat.clearcoat = cfg.clearcoat;
+    mat.clearcoatRoughness = cfg.clearcoatRoughness;
+    mat.envMapIntensity = cfg.envMapIntensity;
+    mat.anisotropy = cfg.anisotropy;
+    mat.needsUpdate = true;
+  };
+  if (st.mesh) apply(st.mesh.material, cfg.color);
+  if (st.isExploded) {
+    st.shellParts.forEach((part) => apply(part.material, part.userData.index === 0 ? cfg.color : cfg.colorCore));
+  }
+  st.dirty = true;
+}
+
 function setExplode(canvas, exploded) {
   const state = SCENES.find((s) => s.canvas === canvas);
   if (!state || !state.isExploded) return;
   state.explodeTarget = exploded ? 1 : 0;
-  state.camZTarget = exploded ? 8.6 : 7.4;
+  state.camZTarget = exploded ? 9.4 : 7.4;
   state.dirty = true;
   updateStageCaption(canvas);
 }
@@ -647,14 +621,16 @@ function render(dt) {
       s.pitch += (s.pitchTarget - s.pitch) * Math.min(1, dt * 4.5);
 
       if (s.isExploded) {
+        // swap between the continuous ring and the exploded layer stack around the tween edge
+        setLayerVisibility(s, s.explode > 0.02);
         // gentle sway so the layer stack stays readable
         const sway = Math.sin(t * 0.32) * 0.5;
         s.turntable.rotation.y = s.baseY + sway + s.yaw + (s.explode > 0.02 ? 0.32 : 0);
-        s.tilt.rotation.x = 1.02 - s.explode * 0.16 + s.pitch;
+        s.tilt.rotation.x = 1.02 + s.explode * 0.34 + s.pitch;
         s.turntable.position.y = Math.sin(t * 0.6) * 0.04;
         s.turntable.position.x = -s.explode * 0.08;
         for (const p of s.parts) {
-          p.position.z = p.userData.z + (p.userData.index - 2) * 0.62 * easeInOut(s.explode);
+          p.position.z = (p.userData.index - 2) * 0.66 * easeInOut(s.explode);
           p.position.x = 0;
         }
       } else {
@@ -666,8 +642,9 @@ function render(dt) {
       // static, reduced-motion frame
       s.turntable.rotation.y = s.baseY;
       if (s.isExploded) {
+        setLayerVisibility(s, s.explodeTarget > 0.5);
         for (const p of s.parts) {
-          p.position.z = p.userData.z + (p.userData.index - 2) * 0.62 * s.explodeTarget;
+          p.position.z = (p.userData.index - 2) * 0.66 * s.explodeTarget;
         }
       }
     }
@@ -689,6 +666,16 @@ function render(dt) {
     s.renderer.render(s.scene, s.camera);
     s.dirty = false;
   }
+}
+
+/* Assembled ring (continuous mesh) vs exploded layers */
+function setLayerVisibility(s, showParts) {
+  if (!s.isExploded || !s.mesh || s.showParts === showParts) return;
+  s.showParts = showParts;
+  s.mesh.visible = !showParts;
+  s.parts.forEach((p) => {
+    p.visible = showParts;
+  });
 }
 
 function loop(now) {
@@ -744,6 +731,29 @@ function init() {
   });
 
   if (SCENES.length) requestAnimationFrame(loop);
+
+  // Lightweight diagnostics hook (used by QA scripts; safe to read from the console)
+  window.__openslashRing = {
+    info: () =>
+      SCENES.map((sc) => ({
+        variant: sc.variant,
+        loaded: sc.loaded,
+        visible: sc.visible,
+        dirty: sc.dirty,
+        mesh: !!sc.mesh,
+        parts: sc.parts.length,
+        finish: sc.finish,
+        time: Number(sc.time.toFixed(2)),
+        opacity: getComputedStyle(sc.canvas).opacity,
+        size: [sc.canvas.width, sc.canvas.height],
+      })),
+    render: () => {
+      SCENES.forEach((sc) => {
+        sc.dirty = true;
+      });
+      render(0.016);
+    },
+  };
 
   window.addEventListener('pagehide', () => {
     SCENES.forEach((s) => s.renderer.dispose());
