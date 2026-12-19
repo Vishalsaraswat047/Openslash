@@ -6,9 +6,24 @@
   <title>OpenSlash App — Concept Interface</title>
   <meta name="description" content="Concept screens of the OpenSlash mobile application: home, notification centre, task details, connected apps and ring management.">
   <meta name="theme-color" content="#f5f5f7">
+  <style>html { background: #f5f5f7; }</style>
+  <script>
+    // Works whether this page is opened as /virtual-ring, /virtual-ring/ or /virtual-ring/index.html:
+    // the folder is resolved first, then the <base> and stylesheet are inserted from it.
+    (function () {
+      var p = location.pathname;
+      if (/\.[a-z0-9]+$/i.test(p)) p = p.slice(0, p.lastIndexOf('/') + 1);
+      else if (p.charAt(p.length - 1) !== '/') p += '/';
+      var base = document.createElement('base');
+      base.href = p;
+      document.head.appendChild(base);
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = p + 'css/app.css';
+      document.head.appendChild(css);
+    })();
+  </script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="ma-body">
   <p class="ma-note">Concept interface — the OpenSlash app is in development. The screens below illustrate the planned experience.</p>
