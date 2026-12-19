@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenSlash Ring — Virtual 3D Model</title>
+  <meta name="description" content="Interactive 3D concept model of the OpenSlash Ring. Drag to rotate, switch between graphite black and brushed titanium, and open the exploded view of its five layers.">
+  <meta name="theme-color" content="#09090c">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/ring.css">
+</head>
+<body class="vr-body">
+  <p class="vr-notice">Concept testing — the ring shown on this page is a virtual 3D model for concept testing. The physical hardware has not been built yet.</p>
+
+  <header class="vr-head">
+    <div class="container vr-head__inner">
+      <a class="vr-brand" href="./" aria-label="OpenSlash Virtual Ring">
+        <img src="assets/img/openslash-logo-light.png" alt="OpenSlash" width="116" height="28">
+        <span>Virtual Ring</span>
+      </a>
+      <span class="pill pill--glass">Live 3D · runs in your browser</span>
+    </div>
+  </header>
+
+  <main class="vr-main">
+    <!-- ================= THE RING ================= -->
+    <section class="section ring-section" aria-labelledby="vr-title">
+      <div class="container">
+        <div class="section-head vr-intro">
+          <p class="kicker">OpenSlash Ring — Virtual Model</p>
+          <h1 class="section-title" id="vr-title">The ring, in full 3D.</h1>
+          <p class="lead">This is the virtual OpenSlash Ring. Drag it to rotate, switch between the graphite black and brushed titanium finishes, and open the exploded view to separate its five functional layers.</p>
+        </div>
+
+        <div class="ring-grid">
+          <div class="ring-stage-wrap">
+            <div class="ring-stage panel-dark" data-ring-stage data-finish="black">
+              <span class="pill pill--glass ring-stage__badge">Virtual ring · Concept testing</span>
+              <div class="finish-switch" role="group" aria-label="Ring finish">
+                <button type="button" data-finish-toggle="black" aria-pressed="true"><span class="finish-swatch finish-swatch--black" aria-hidden="true"></span>Black</button>
+                <button type="button" data-finish-toggle="silver" aria-pressed="false"><span class="finish-swatch finish-swatch--silver" aria-hidden="true"></span>Titanium</button>
+              </div>
+              <div class="stage-poster" aria-hidden="true"><span class="stage-poster__ring"></span></div>
+              <canvas data-ring-scene="exploded" role="img" aria-label="3D render of the OpenSlash ring. Drag to rotate, switch its finish, or open the exploded view."></canvas>
+              <div class="ring-stage__bar">
+                <button class="explode-btn" type="button" data-explode-toggle aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>
+                  <span data-explode-label>Exploded view</span>
+                </button>
+                <span class="caption ring-stage__caption" data-explode-caption>Assembled — graphite black</span>
+              </div>
+            </div>
+            <ol class="ring-legend" aria-label="Exploded ring layers">
+              <li><span class="ring-legend__idx">01</span><span data-shell-label>Graphite shell</span></li>
+              <li><span class="ring-legend__idx">02</span><span>Touch &amp; sensor layer</span></li>
+              <li><span class="ring-legend__idx">03</span><span>Connectivity hardware</span></li>
+              <li><span class="ring-legend__idx">04</span><span>Battery cell</span></li>
+              <li><span class="ring-legend__idx">05</span><span>Haptic core</span></li>
+            </ol>
+          </div>
+
+          <div class="ring-copy">
+            <p class="kicker">Two finishes · Five layers</p>
+            <h2 class="section-title">Built as one ring. Five layers inside.</h2>
+            <p class="lead">The virtual model is assembled from the real five-layer structure of the concept: shell, touch &amp; sensor layer, connectivity hardware, battery cell and haptic core.</p>
+            <ul class="vr-notes">
+              <li><strong>Drag</strong> to rotate the ring and inspect it from any angle.</li>
+              <li><strong>Black / Titanium</strong> switches the shell finish and the studio lighting it reflects.</li>
+              <li><strong>Exploded view</strong> pulls the five functional layers apart to show what sits inside.</li>
+              <li><strong>Runs entirely in your browser</strong> with WebGL — it is a live 3D model, not a picture or a video.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SIGNAL VIEW ================= -->
+    <section class="section ring-section vr-signal" aria-labelledby="vr-signal-title">
+      <div class="container vr-signal__grid">
+        <div class="vr-signal__copy">
+          <p class="kicker">Signal view</p>
+          <h2 class="section-title" id="vr-signal-title">The ring talks to the cloud. <span class="accent-text">Your phone is never in the middle.</span></h2>
+          <p class="lead">Watch the live render: the ring sends its signal directly to OpenSlash Cloud through its own internet connection — independent of a smartphone.</p>
+          <p class="caption">Virtual model — concept testing only. The physical hardware has not been built yet.</p>
+        </div>
+        <div class="hero-visual" data-ring-stage>
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="stage-poster" aria-hidden="true"><span class="stage-poster__ring"></span></div>
+          <canvas data-ring-scene="hero" role="img" aria-label="3D render of the OpenSlash ring sending signals to OpenSlash Cloud."></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="vr-foot">
+    <div class="container vr-foot__inner">
+      <p class="caption">OpenSlash Ring — virtual 3D model for concept testing. Hardware has not been built yet.</p>
+      <a href="../">OpenSlash website →</a>
+    </div>
+  </footer>
+
+  <script src="js/ring.bundle.js" defer></script>
+</body>
+</html>

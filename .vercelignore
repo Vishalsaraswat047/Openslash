@@ -1,6 +1,4 @@
 # Development-only files — not uploaded to Vercel
-ring-source
-src
 scripts
 shots
 node_modules
