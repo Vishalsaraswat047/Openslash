@@ -1,0 +1,11 @@
+# Copy this file to local.properties and fill in your own values.
+# local.properties is git-ignored and must never be committed (it can hold private keys).
+#
+# BACKEND_URL               OpenSlash backend (the Android app talks to the cloud)
+# SUPABASE_URL              Supabase project URL
+# SUPABASE_PUBLISHABLE_KEY  Supabase publishable (anon) key
+# OPENROUTER_API_KEY        optional local OpenRouter key — leave empty to use the backend's
+BACKEND_URL=https://openslash-backend-2en2.onrender.com
+SUPABASE_URL=https://kqbfnabndobetpiwrqpv.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_eazeLlWnOXrUP-MeK4ImTA_HAommJJa
+OPENROUTER_API_KEY=

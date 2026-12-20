@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="slash-light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Slash</title>
+    <style>
+      html, body, #root { height: 100%; margin: 0; padding: 0; }
+      /*
+       * Android WebView can report a 0px layout-viewport height for percentage
+       * and viewport units even though window.innerHeight is correct. In that
+       * state `height: 100%` collapses html, body, #root and the surface to
+       * zero, leaving only the composer dock on screen. Fixed positioning
+       * resolves against the visual viewport (which has the real height) and
+       * gives the page a usable box; `.sa-scroll` stays the scroll container.
+       */
+      html { position: fixed; inset: 0; height: auto; overflow: hidden; }
+      /* A single white page; the header, body and composer share one surface. */
+      body {
+        background: #ffffff;
+        color: #16171a;
+        font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /*
+       * Only the OUTER shell is full height.
+       *
+       * `SlashThread` renders its own root as `.sa-shell .sa-thread-root`, so a
+       * descendant selector (`.slash-assistant .sa-shell`) matched the thread as
+       * well and forced it to `height: 100%`. The thread then filled the whole
+       * screen, the `.sa-dock` composer was pushed out of view and the message
+       * area collapsed into a blank grey void.
+       * The thread must stay `flex: 1 1 auto; height: auto` so the dock can sit
+       * under it. The child combinator targets only the direct shell.
+       */
+      .slash-assistant, .slash-assistant > .sa-shell { height: 100%; }
+      /* Let the thread size itself and scroll; never pin it to full height. */
+      .slash-assistant .sa-shell.sa-thread-root { height: auto; min-height: 0; flex: 1 1 auto; }
+      /* The assistant surface paints its own page colour; keep it transparent
+         so the body background above wins on both themes. */
+      .slash-assistant .sa-shell { background: transparent; }
+      /* Keyboard-open compensation handled natively; keep the composer dockable. */
+      body.sa-keyboard-open .sa-composer-dock { position: sticky; bottom: 0; }
+    </style>
+    <script type="module" crossorigin src="./index-CpI0ODP6.js"></script>
+    <link rel="modulepreload" crossorigin href="./openui-BMlcTuGi.js">
+    <link rel="stylesheet" crossorigin href="./style-BwkAX8Nt.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

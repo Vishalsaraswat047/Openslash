@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/notif_card_bg"
+    android:paddingLeft="16dp" android:paddingRight="16dp"
+    android:paddingTop="14dp" android:paddingBottom="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <FrameLayout
+            android:id="@+id/notif_tile"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/notif_tile_purple">
+            <ImageView
+                android:id="@+id/notif_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_status_ring"
+                android:contentDescription="@null" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="11dp"
+            android:layout_marginRight="8dp"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/notif_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#FF1B1B1E"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="OpenSlash" />
+            <TextView
+                android:id="@+id/notif_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="#FF6B6B73"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="OpenSlash Ring" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/notif_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/notif_chip_amber"
+            android:paddingLeft="10dp" android:paddingRight="10dp"
+            android:paddingTop="5dp" android:paddingBottom="5dp"
+            android:textColor="#FFB45309"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:text="Action required" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/notif_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="#FF3A3A42"
+        android:textSize="13sp"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="6"
+        android:ellipsize="end"
+        android:text="" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:gravity="right|center_vertical">
+
+        <TextView
+            android:id="@+id/notif_secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/notif_pill_soft"
+            android:paddingLeft="18dp" android:paddingRight="18dp"
+            android:paddingTop="10dp" android:paddingBottom="10dp"
+            android:textColor="#FF1B1B1E"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:text="Dismiss" />
+
+        <TextView
+            android:id="@+id/notif_primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:background="@drawable/notif_pill_solid"
+            android:paddingLeft="20dp" android:paddingRight="20dp"
+            android:paddingTop="10dp" android:paddingBottom="10dp"
+            android:textColor="#FFFFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:text="Review" />
+    </LinearLayout>
+</LinearLayout>

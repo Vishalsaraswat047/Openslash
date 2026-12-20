@@ -1,43 +1,43 @@
 # Openslash Ring
 
-The OpenSlash project in one tidy folder. Three clearly separated parts, each able to run on
-its own:
+The OpenSlash project in one tidy folder. Three clearly separated parts, each taken from
+its real source and able to run on its own:
 
 ```
 Openslash Ring/
 │
 ├── index.html · contact.html · css/ · js/ · fonts/ · assets/     ← the OpenSlash website
+│   (live at https://openslash.vercel.app)
 │
-├── virtual-ring/          ← ONLY the virtual 3D ring (live Three.js viewer)
-│   ├── index.html
-│   ├── css/ring.css
-│   ├── js/ring.bundle.js          (pre-built 3D engine)
-│   ├── src/ring.js                (3D scene source)
-│   └── assets/ring/               (ring.obj + black / titanium textures)
+├── virtual-ring/          ← the REAL virtual ring web app (from ride, served on Render)
+│   ├── index.html · style.css · app.js · ring3d.js
+│   ├── assets/ring.obj + PBR maps (albedo, roughness, metalness, normal, occlusion)
+│   ├── assets/three/      (three.module.js + OBJLoader, RoomEnvironment)
+│   └── README.md
+│   live at https://openslash-backend-2en2.onrender.com/ring
+│   and    https://openslash.vercel.app/virtual-ring
 │
-└── mobile-app/            ← ONLY the mobile application concept screens
-    ├── index.html
-    ├── css/app.css
-    └── assets/img/openslash-logo.png
+└── mobile-app/            ← the FULL OpenSlash Android app (from ride/apps/slash-mobile)
+    ├── app/               (MainActivity, native bridge, assistant, bundled web assets, res)
+    ├── mobile-agent/      (accessibility / phone automation library)
+    ├── apk/OpenSlash.apk  (latest built APK)
+    ├── build-apk.ps1 · scripts/normalize-apk.py
+    ├── build.gradle.kts · settings.gradle.kts · gradle.properties
+    ├── local.properties.example
+    └── README.md
 ```
-
-Everything else (node_modules, build sources, raw downloads, screenshots, test scripts) is
-not part of this folder anymore.
 
 ## The three parts
 
 | Part | Folder | What it is |
 | --- | --- | --- |
-| **OpenSlash website** | `/` | The full company website — home page, 3D hero, concept, the ring, how it works, use cases, integrations, tap to pay, app, vision, team and contact page. This is what `openslash.vercel.app` serves. |
-| **Virtual ring** | `virtual-ring/` | A standalone viewer for the 3D ring only: drag to rotate, Black / Titanium finish switch, exploded view of the five layers, plus the live signal-to-cloud scene. |
-| **Mobile app** | `mobile-app/` | A standalone page showing the five OpenSlash app concept screens: Home, Notification centre, Task details, Connected apps and Ring management. |
+| **OpenSlash website** | `/` | The full company website — home page, 3D hero, concept, the ring, how it works, use cases, integrations, tap to pay, app, vision, team and contact page. |
+| **Virtual ring** | `virtual-ring/` | The real virtual ring web app from ride (`apps/backend/src/ring/web`) — the exact app the backend serves at `/ring` on Render: live 3D ring, tap-to-talk / type commands, pairing with the OpenSlash app, tasks and approvals. |
+| **Mobile app** | `mobile-app/` | The complete OpenSlash Android app from ride (`apps/slash-mobile`) — Android project, native bridge, assistant, phone-agent library, build script and the latest built APK. |
 
-The website uses the same ring and the same app screens inside its sections (04 · The Ring
-and 09 · The OpenSlash App); the two folders simply make those pieces available on their own.
+## Run the website and the ring locally
 
-## Run it locally
-
-The 3D ring loads its model with `fetch()`, so serve the folder over `http://`:
+The ring app uses ES modules + `fetch`, so serve the folder over `http://`:
 
 ```bash
 node scripts/serve.mjs 4173
@@ -46,15 +46,22 @@ node scripts/serve.mjs 4173
 Then open:
 
 - Website — http://localhost:4173/
-- Virtual ring — http://localhost:4173/virtual-ring/
-- Mobile app — http://localhost:4173/mobile-app/
+- Virtual ring — http://localhost:4173/virtual-ring/ (talks to the Render backend)
+- Android app — install `mobile-app/apk/OpenSlash.apk` (or build it from source)
 
-No install step is needed (the server uses only Node's built-in modules).
+No install step is needed for the website or the ring (the server uses only Node's
+built-in modules).
 
 ## Notes
 
 - The ring is a **virtual model for concept testing** — the physical hardware has not been
-  built yet. This is stated on the website, on the ring viewer and in the app screens.
+  built yet.
+- The virtual ring pairs with the OpenSlash phone app: open the app → ring card →
+  *Pair virtual ring* → type the six-digit code (expires after 5 minutes).
+- Secrets are deliberately not in this folder: the Android app's `local.properties`
+  (API key), signing keystore and build outputs stay in `ride/apps/slash-mobile`.
+  Use `mobile-app/local.properties.example` as a template.
 - Contact email: `Vishalsaraswatindia@gmail.com`
-- Deploying: static site, no build step — Vercel preset **Other**, empty build command,
-  output directory `.` (the root `vercel.json` holds the same settings as before).
+- Deploying the website: static, no build step — Vercel preset **Other**, empty build
+  command, output directory `.` (root `vercel.json`). The Android app folder is excluded
+  from the deployment via `.vercelignore`.

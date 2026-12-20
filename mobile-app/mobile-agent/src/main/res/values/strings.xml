@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slash_accessibility_description">OpenSlash reads the screen as a text tree and performs taps, typing and scrolling only when you ask it to run a phone task. Banking, authenticator and password-manager apps are blocked.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="app.slash.mobile.assistant.AssistantSessionService"
+    android:settingsActivity="app.slash.mobile.MainActivity"
+    android:supportsAssist="true">
+    <recognition-service android:category="android.intent.action.RECOGNIZE_SPEECH" />
+</voice-interaction-service>

@@ -7,3 +7,6 @@ package-lock.json
 README.md
 .gitignore
 .vercelignore
+# Android app source is not part of the website deployment
+mobile-app
+

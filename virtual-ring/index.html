@@ -1,120 +1,150 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenSlash Ring — Virtual 3D Model</title>
-  <meta name="description" content="Interactive 3D concept model of the OpenSlash Ring. Drag to rotate, switch between graphite black and brushed titanium, and open the exploded view of its five layers.">
-  <meta name="theme-color" content="#09090c">
-  <style>html { background: #09090c; }</style>
-  <script>
-    // Works whether this page is opened as /virtual-ring, /virtual-ring/ or /virtual-ring/index.html:
-    // the folder is resolved first, then the <base> and stylesheet are inserted from it.
-    (function () {
-      var p = location.pathname;
-      if (/\.[a-z0-9]+$/i.test(p)) p = p.slice(0, p.lastIndexOf('/') + 1);
-      else if (p.charAt(p.length - 1) !== '/') p += '/';
-      var base = document.createElement('base');
-      base.href = p;
-      document.head.appendChild(base);
-      var css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = p + 'css/ring.css';
-      document.head.appendChild(css);
-    })();
-  </script>
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f1f2f4">
+<title>OpenSlash Ring</title>
+<style>html{background:#f1f2f4}</style>
+<script>
+// Standalone copy of the OpenSlash Ring web app (ride/apps/backend/src/ring/web, served on
+// Render at /ring). Resolves its own folder first so the page works at /virtual-ring,
+// /virtual-ring/ or .../index.html, then loads the stylesheet and the "three" import map.
+(function () {
+  var p = location.pathname;
+  if (/\.[a-z0-9]+$/i.test(p)) p = p.slice(0, p.lastIndexOf('/') + 1);
+  else if (p.charAt(p.length - 1) !== '/') p += '/';
+  var base = document.createElement('base');
+  base.href = p;
+  document.head.appendChild(base);
+  var link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = p + 'style.css';
+  document.head.appendChild(link);
+  var map = document.createElement('script');
+  map.type = 'importmap';
+  map.textContent = JSON.stringify({ imports: { three: p + 'assets/three/three.module.js', 'three/addons/': p + 'assets/three/addons/' } });
+  document.head.appendChild(map);
+})();
+</script>
 </head>
-<body class="vr-body">
-  <p class="vr-notice">Concept testing — the ring shown on this page is a virtual 3D model for concept testing. The physical hardware has not been built yet.</p>
+<body data-state="disconnected">
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">O<i>/</i></span>
+    <span class="brand-name">OpenSlash <span>Ring</span></span>
+  </div>
+  <div class="pills">
+    <span class="pill" id="cloudPill" hidden></span>
+    <span class="pill pill-conn" id="connPill"><span id="connText">Connecting</span></span>
+    <span class="pill pill-battery" id="batteryPill">87%</span>
+    <button class="pill" id="devToggle" type="button" title="Simulator controls">Dev</button>
+  </div>
+</header>
 
-  <header class="vr-head">
-    <div class="container vr-head__inner">
-      <a class="vr-brand" href="./" aria-label="OpenSlash Virtual Ring">
-        <img src="assets/img/openslash-logo-light.png" alt="OpenSlash" width="116" height="28">
-        <span>Virtual Ring</span>
-      </a>
-      <span class="pill pill--glass">Live 3D · runs in your browser</span>
+<main class="shell">
+  <section class="stage-card" aria-label="Virtual ring">
+    <div class="ring-wrap">
+      <button id="ring" class="ring" type="button" aria-label="OpenSlash Ring — tap to start the mic, tap again to stop and send">
+        <span class="ring-halo" aria-hidden="true"></span>
+        <span class="ring-inner">
+          <span class="ring-core">
+            <span class="ring-mark">O/</span>
+            <span class="ring-wave" id="wave"></span>
+          </span>
+        </span>
+        <canvas id="ringCanvas" aria-hidden="true"></canvas>
+      </button>
     </div>
-  </header>
 
-  <main class="vr-main">
-    <!-- ================= THE RING ================= -->
-    <section class="section ring-section" aria-labelledby="vr-title">
-      <div class="container">
-        <div class="section-head vr-intro">
-          <p class="kicker">OpenSlash Ring — Virtual Model</p>
-          <h1 class="section-title" id="vr-title">The ring, in full 3D.</h1>
-          <p class="lead">This is the virtual OpenSlash Ring. Drag it to rotate, switch between the graphite black and brushed titanium finishes, and open the exploded view to separate its five functional layers.</p>
-        </div>
+    <div class="state-line"><span id="stateDot" aria-hidden="true"></span><span id="stateLabel" role="status">Connecting…</span></div>
+    <div class="transcript" id="transcript"></div>
+    <div class="reply" id="replyText"></div>
+    <div class="sources" id="sources" hidden></div>
 
-        <div class="ring-grid">
-          <div class="ring-stage-wrap">
-            <div class="ring-stage panel-dark" data-ring-stage data-finish="black">
-              <span class="pill pill--glass ring-stage__badge">Virtual ring · Concept testing</span>
-              <div class="finish-switch" role="group" aria-label="Ring finish">
-                <button type="button" data-finish-toggle="black" aria-pressed="true"><span class="finish-swatch finish-swatch--black" aria-hidden="true"></span>Black</button>
-                <button type="button" data-finish-toggle="silver" aria-pressed="false"><span class="finish-swatch finish-swatch--silver" aria-hidden="true"></span>Titanium</button>
-              </div>
-              <div class="stage-poster" aria-hidden="true"><span class="stage-poster__ring"></span></div>
-              <canvas data-ring-scene="exploded" role="img" aria-label="3D render of the OpenSlash ring. Drag to rotate, switch its finish, or open the exploded view."></canvas>
-              <div class="ring-stage__bar">
-                <button class="explode-btn" type="button" data-explode-toggle aria-pressed="false">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>
-                  <span data-explode-label>Exploded view</span>
-                </button>
-                <span class="caption ring-stage__caption" data-explode-caption>Assembled — graphite black</span>
-              </div>
-            </div>
-            <ol class="ring-legend" aria-label="Exploded ring layers">
-              <li><span class="ring-legend__idx">01</span><span data-shell-label>Graphite shell</span></li>
-              <li><span class="ring-legend__idx">02</span><span>Touch &amp; sensor layer</span></li>
-              <li><span class="ring-legend__idx">03</span><span>Connectivity hardware</span></li>
-              <li><span class="ring-legend__idx">04</span><span>Battery cell</span></li>
-              <li><span class="ring-legend__idx">05</span><span>Haptic core</span></li>
-            </ol>
-          </div>
-
-          <div class="ring-copy">
-            <p class="kicker">Two finishes · Five layers</p>
-            <h2 class="section-title">Built as one ring. Five layers inside.</h2>
-            <p class="lead">The virtual model is assembled from the real five-layer structure of the concept: shell, touch &amp; sensor layer, connectivity hardware, battery cell and haptic core.</p>
-            <ul class="vr-notes">
-              <li><strong>Drag</strong> to rotate the ring and inspect it from any angle.</li>
-              <li><strong>Black / Titanium</strong> switches the shell finish and the studio lighting it reflects.</li>
-              <li><strong>Exploded view</strong> pulls the five functional layers apart to show what sits inside.</li>
-              <li><strong>Runs entirely in your browser</strong> with WebGL — it is a live 3D model, not a picture or a video.</li>
-            </ul>
-          </div>
+    <section class="task-card" id="taskCard" hidden>
+      <div class="task-title" id="taskTitle"></div>
+      <div class="task-row"><span class="task-status" id="taskStatus"></span><span class="task-id" id="taskId"></span></div>
+      <div class="approval" id="approvalCard" hidden>
+        <div class="approval-title">Approval required</div>
+        <div class="approval-summary" id="approvalSummary"></div>
+        <div class="approval-btns">
+          <button id="approveBtn" class="primary" type="button">Approve</button>
+          <button id="denyBtn" class="danger" type="button">Deny</button>
         </div>
       </div>
     </section>
 
-    <!-- ================= SIGNAL VIEW ================= -->
-    <section class="section ring-section vr-signal" aria-labelledby="vr-signal-title">
-      <div class="container vr-signal__grid">
-        <div class="vr-signal__copy">
-          <p class="kicker">Signal view</p>
-          <h2 class="section-title" id="vr-signal-title">The ring talks to the cloud. <span class="accent-text">Your phone is never in the middle.</span></h2>
-          <p class="lead">Watch the live render: the ring sends its signal directly to OpenSlash Cloud through its own internet connection — independent of a smartphone.</p>
-          <p class="caption">Virtual model — concept testing only. The physical hardware has not been built yet.</p>
-        </div>
-        <div class="hero-visual" data-ring-stage>
-          <div class="stage-glow" aria-hidden="true"></div>
-          <div class="stage-poster" aria-hidden="true"><span class="stage-poster__ring"></span></div>
-          <canvas data-ring-scene="hero" role="img" aria-label="3D render of the OpenSlash ring sending signals to OpenSlash Cloud."></canvas>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="vr-foot">
-    <div class="container vr-foot__inner">
-      <p class="caption">OpenSlash Ring — virtual 3D model for concept testing. Hardware has not been built yet.</p>
-      <a href="../">OpenSlash website →</a>
+    <div class="controls">
+      <button id="cancelBtn" class="ctl" type="button" hidden>Cancel</button>
+      <button id="muteBtn" class="ctl" type="button">Mute mic</button>
+      <form id="textForm" class="text-form">
+        <input id="textInput" aria-label="Command" placeholder="Or type a command" autocomplete="off">
+        <button type="submit" class="ctl ctl-solid">Send</button>
+      </form>
     </div>
-  </footer>
+    <p class="hint">Tap the ring to speak, tap again to send. Routine tasks run right away — payments ask for your approval.</p>
+  </section>
 
-  <script src="js/ring.bundle.js" defer></script>
+  <aside class="side">
+    <details id="pairPanel" class="card pair-card">
+      <summary>Pair with OpenSlash</summary>
+      <ol class="steps">
+        <li>Open <b>OpenSlash</b> on your phone and sign in.</li>
+        <li>Open the ring card and tap <b>Pair virtual ring</b>.</li>
+        <li>Type the six-digit code here to connect this screen.</li>
+      </ol>
+      <form id="pairForm">
+        <label for="pairCode">6-digit pairing code</label>
+        <div class="code-field">
+          <div class="code-boxes" id="codeBoxes" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <input id="pairCode" class="code-input" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="pairMessage" placeholder="000000">
+        </div>
+        <button class="ctl ctl-solid" id="pairSubmit" type="submit">Pair ring</button>
+        <span id="pairMessage" role="status">Codes expire after five minutes.</span>
+      </form>
+    </details>
+
+    <section class="card tips-card" aria-label="How the ring works">
+      <h2>Good to know</h2>
+      <ul>
+        <li><b>One tap.</b> Tap the ring to start talking; tap again to stop and send.</li>
+        <li><b>You stay in control.</b> Payments and purchases wait for your approval; routine tasks run right away.</li>
+        <li><b>Nothing to install.</b> Keep this tab open and the ring reconnects on its own.</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<aside id="devPanel" hidden>
+  <div class="dev-head"><b>Simulator controls</b><span class="dev-sub">debug only</span></div>
+  <div class="dev-grid">
+    <button id="devPower" type="button">Power off</button>
+    <button id="devRegister" type="button">Register device</button>
+    <button id="devReconnect" type="button">Reconnect</button>
+    <button id="devNotify" type="button">Simulate notification</button>
+    <button id="devTap" type="button">Single tap</button>
+    <button id="devLong" type="button">Long press</button>
+    <button id="devDouble" type="button">Double tap</button>
+    <button id="devCancel" type="button">Cancel</button>
+    <button id="devMute" type="button">Mute / unmute</button>
+    <button id="devHaptic" type="button">Test haptics</button>
+    <button id="devLowBatt" type="button">Low battery</button>
+    <button id="devCharge" type="button">Charging: off</button>
+    <button id="devHealth" type="button">Cloud health</button>
+  </div>
+  <label class="dev-row">Battery <input type="range" id="devBattery" min="0" max="100" value="87"> <span id="devBatteryVal">87%</span></label>
+  <label class="dev-row">Device id <input id="devIdField" readonly></label>
+  <div class="dev-log-title">Event log</div>
+  <ul id="devLog"></ul>
+  <div class="dev-log-title">Last cloud exchange</div>
+  <pre id="devLast"></pre>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="ring3d.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

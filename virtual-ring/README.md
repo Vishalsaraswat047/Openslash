@@ -1,49 +1,60 @@
-# OpenSlash Ring — Virtual Ring (3D)
+# Openslash Ring — virtual-ring (the real OpenSlash Ring web app)
 
-Everything needed to run the virtual OpenSlash Ring: a live, interactive Three.js model that
-works on its own, outside the website.
+This is the **actual virtual ring web app** from the ride project
+(`apps/backend/src/ring/web`) — the exact files the OpenSlash backend serves at
 
-## Files
+**https://openslash-backend-2en2.onrender.com/ring** (live on Render).
+
+## What's inside
 
 ```
 virtual-ring/
-├── index.html                    ← the viewer page (ring stage + signal view)
-├── css/ring.css                  ← styles for this page only
-├── js/ring.bundle.js             ← pre-built 3D engine (Three.js + the ring scene)
-├── src/ring.js                   ← source of the 3D scene (for reference / rebuilding)
-├── assets/ring/ring.obj          ← ring geometry (the 3D model itself)
-├── assets/ring/ring_albedo_white.png   ← titanium finish texture
-├── assets/ring/ring_albedo_black.png   ← graphite black finish texture
-├── assets/img/                   ← OpenSlash logo + favicon
-└── fonts/                        ← Inter (self-hosted)
-```
-
-## Run it
-
-The 3D model is loaded with `fetch()`, so it must be served over `http://` (opening
-`index.html` straight from disk blocks loading `ring.obj`).
-
-From the parent folder (`Openslash Ring`):
-
-```bash
-node scripts/serve.mjs 4173
-# then open http://localhost:4173/virtual-ring/
-```
-
-Or with the `virtual-ring` folder as the server root:
-
-```bash
-cd virtual-ring
-npx serve .
+├── index.html          ← the page (ring stage, pairing panel, simulator panel)
+├── style.css
+├── app.js              ← app logic: mic/text commands, pairing, tasks, approvals
+├── ring3d.js           ← Three.js layer: renders the ring model + PBR maps
+├── assets/
+│   ├── ring.obj        ← ring geometry
+│   ├── albedo.png · roughness.png · metalness.png · normal.png · occlusion.png
+│   └── three/          ← three.module.js + addons (OBJLoader, RoomEnvironment)
+└── README.md
 ```
 
 ## What it does
 
-- Drag the ring to rotate it.
-- **Black / Titanium** switches the shell finish and the studio lighting it reflects.
-- **Exploded view** separates the five functional layers (shell, touch & sensor layer,
-  connectivity hardware, battery cell, haptic core) and lights up the legend.
-- The lower **Signal view** is the second live scene: the ring sending its signal directly
-  to OpenSlash Cloud.
+- Live 3D render of the OpenSlash Ring (WebGL / Three.js) — tap the ring to talk, tap
+  again to send, or type a command.
+- Tasks run in the cloud: routine ones right away, payments wait for your approval.
+- **Pair with OpenSlash**: open the OpenSlash app on your phone → ring card →
+  *Pair virtual ring* → type the six-digit code here (codes expire after 5 minutes).
+- **Dev** panel: simulator controls, battery, haptics, cloud health, event log.
+
+## Run it
+
+No build step. It uses ES modules + `fetch`, so open it through a local server:
+
+```bash
+# from the "Openslash Ring" folder
+node scripts/serve.mjs 4173
+# → http://localhost:4173/virtual-ring/
+```
+
+or deploy it as static files (it is also live at https://openslash.vercel.app/virtual-ring).
+
+## How this copy differs from the file served on Render
+
+The Render backend serves the page at `/ring` and answers `/api/ring/*` on the same
+origin. This copy is hosted elsewhere, so three lines were adapted (everything else is
+identical to the ride source):
+
+1. `index.html` — paths are resolved from the page's own folder (works at
+   `/virtual-ring`, `/virtual-ring/` or `.../index.html`), and the `three` import map is
+   built from that folder.
+2. `ring3d.js` — the model/texture URLs are resolved from the module's own URL
+   (`assets/ring.obj`, `assets/*.png`) instead of `/ring/assets/...`.
+3. `app.js` — `cloudBase` defaults to `https://openslash-backend-2en2.onrender.com`
+   (the live backend; its `/ring/config` returns the same `backendUrl`) and the health
+   check uses that base. The backend allows cross-origin calls from
+   `https://openslash.vercel.app` and `http://localhost:*`.
 
 The ring is a virtual model for concept testing — the physical hardware has not been built yet.

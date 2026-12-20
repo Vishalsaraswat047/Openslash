@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenSlash</string>
+    <string name="shortcut_ask_short">Ask OpenSlash</string>
+    <string name="shortcut_ask_long">Ask OpenSlash by voice</string>
+</resources>

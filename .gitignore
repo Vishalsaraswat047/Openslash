@@ -4,3 +4,9 @@ shots/
 *.log
 .DS_Store
 Thumbs.db
+mobile-app/local.properties
+mobile-app/.gradle/
+mobile-app/build-apk/
+*.keystore
+*.jks
+*.idsig
