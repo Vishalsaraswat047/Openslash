@@ -9,7 +9,8 @@
 <script>
 // Standalone copy of the OpenSlash Ring web app (ride/apps/backend/src/ring/web, served on
 // Render at /ring). Resolves its own folder first so the page works at /virtual-ring,
-// /virtual-ring/ or .../index.html, then loads the stylesheet and the "three" import map.
+// /virtual-ring/ or .../index.html, then loads the stylesheet, the "three" import map and
+// the two app scripts (ring3d.js, app.js) from that folder.
 (function () {
   var p = location.pathname;
   if (/\.[a-z0-9]+$/i.test(p)) p = p.slice(0, p.lastIndexOf('/') + 1);
@@ -25,6 +26,17 @@
   map.type = 'importmap';
   map.textContent = JSON.stringify({ imports: { three: p + 'assets/three/three.module.js', 'three/addons/': p + 'assets/three/addons/' } });
   document.head.appendChild(map);
+  function start() {
+    var three = document.createElement('script');
+    three.type = 'module';
+    three.src = p + 'ring3d.js';
+    document.body.appendChild(three);
+    var app = document.createElement('script');
+    app.src = p + 'app.js';
+    document.body.appendChild(app);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 </head>
@@ -144,7 +156,5 @@
 </aside>
 
 <div class="toast" id="toast" hidden></div>
-<script type="module" src="ring3d.js"></script>
-<script src="app.js"></script>
 </body>
 </html>

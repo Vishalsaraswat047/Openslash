@@ -47,9 +47,9 @@ The Render backend serves the page at `/ring` and answers `/api/ring/*` on the s
 origin. This copy is hosted elsewhere, so three lines were adapted (everything else is
 identical to the ride source):
 
-1. `index.html` — paths are resolved from the page's own folder (works at
-   `/virtual-ring`, `/virtual-ring/` or `.../index.html`), and the `three` import map is
-   built from that folder.
+1. `index.html` — the page resolves its own folder (works at `/virtual-ring`,
+   `/virtual-ring/` or `.../index.html`) and loads the stylesheet, the `three` import map,
+   `ring3d.js` and `app.js` from it.
 2. `ring3d.js` — the model/texture URLs are resolved from the module's own URL
    (`assets/ring.obj`, `assets/*.png`) instead of `/ring/assets/...`.
 3. `app.js` — `cloudBase` defaults to `https://openslash-backend-2en2.onrender.com`
