@@ -9,6 +9,10 @@ http.createServer((req, res) => {
   if (urlPath.endsWith('/')) urlPath += 'index.html';
   const file = path.join(root, urlPath);
   if (!file.startsWith(root)) { res.writeHead(403); return res.end('forbidden'); }
+  // A folder requested without a trailing slash (e.g. /virtual-ring) → redirect to /virtual-ring/
+  try {
+    if (fs.statSync(file).isDirectory()) { res.writeHead(301, { Location: urlPath + '/' }); return res.end(); }
+  } catch (e) {}
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, {'Content-Type':'text/plain'}); return res.end('not found'); }
     res.writeHead(200, {'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control':'no-store'});
