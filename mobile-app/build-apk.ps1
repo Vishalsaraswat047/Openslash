@@ -58,7 +58,9 @@ $DexDir = Join-Path $OutDir "dex"
 $Unsigned = Join-Path $OutDir "unsigned.apk"
 $Aligned = Join-Path $OutDir "aligned.apk"
 $Final = Join-Path $OutDir "OpenSlash.apk"
-$Keystore = Join-Path $OutDir "slash-mobile.keystore"
+# Prefer the stable repo keystore so updates install over an existing app.
+$Keystore = Join-Path $Root "slash-mobile.keystore"
+if (-not (Test-Path $Keystore)) { $Keystore = Join-Path $OutDir "slash-mobile.keystore" }
 Remove-Item -Recurse -Force $Classes, $DexDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Classes, $DexDir | Out-Null
 
@@ -76,7 +78,7 @@ Run-Step $Aapt2 @("link", "-o", $Unsigned, "-I", $Jar, "--manifest", $Manifest,
   "--auto-add-overlay", "-A", $Assets, "-R", $AppRes, "-R", $AgentRes,
   "--java", $Gen,
   "--min-sdk-version", "28", "--target-sdk-version", "34",
-  "--version-code", "76", "--version-name", "0.2.70")
+  "--version-code", "77", "--version-name", "0.2.71")
 
 # 2. javac (app shell + mobile-agent library sources + generated R + BuildConfig)
 # BuildConfig mirrors the Gradle build: values from gitignored
