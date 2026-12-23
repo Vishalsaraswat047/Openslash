@@ -78,7 +78,7 @@ Run-Step $Aapt2 @("link", "-o", $Unsigned, "-I", $Jar, "--manifest", $Manifest,
   "--auto-add-overlay", "-A", $Assets, "-R", $AppRes, "-R", $AgentRes,
   "--java", $Gen,
   "--min-sdk-version", "28", "--target-sdk-version", "34",
-  "--version-code", "77", "--version-name", "0.2.71")
+  "--version-code", "78", "--version-name", "0.2.72")
 
 # 2. javac (app shell + mobile-agent library sources + generated R + BuildConfig)
 # BuildConfig mirrors the Gradle build: values from gitignored
