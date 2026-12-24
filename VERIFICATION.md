@@ -164,3 +164,34 @@ Added without changing any screen or style (CSS hash unchanged):
 Still not implemented in this pass (unchanged blockers): physical ring tests,
 provider sandbox race/lost-ack/booking/payment flows, full sync-cursor engine,
 cloud memory/consent API, export/deletion jobs.
+
+## 8. Full verification run (24 Dec 2026, app 0.2.75 / backend e00095d)
+
+All checks below were actually executed; results are recorded as observed.
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Backend | `tsc --noEmit -p apps/backend/tsconfig.json` | pass (exit 0) |
+| Backend | Read digest fixtures (calendar/mail/tasks) | pass |
+| Backend | Intent classifier (22 + 26 cases) | pass |
+| Backend | Range/query defaults (`list_events` today/tomorrow/week, inbox, tasks) | pass |
+| Backend | First-meeting answer + review policy (8 cases) | pass |
+| Live API | `/health` features + flags | `ring-read-digest`, `ring-read-guard-2`, `morning-briefings`, `calendar-review`; all four flags true |
+| Live API | `/ring/health`, `/`, `/ring` | 200; ring health ok (OpenRouter/Supabase configured) |
+| Live API | `/api/ring/notifications` unauthenticated | 401 (auth enforced) |
+| Live web | `openslash.vercel.app` / `virtual-ring` | 200 / 308 redirect |
+| App bundle | `tsc -p tsconfig.web.json --noEmit` | pass |
+| App browser | Intelligence suite (briefing, weather alert, weather/tasks/complete/My Day/summary/plan/approvals/greeting/cloud fallback) | pass, 0 page/console errors |
+| App browser | Read card (“Your schedule”, digest, no Meet/time-zone rows) | pass |
+| App browser | Cloud-briefing dedupe | 1 briefing card, day marked done |
+| App browser | Routines + memory suite | pass (weekly Friday 17:00 stored; daily task created; remember/list/forget) |
+| Local web | Website, contact, virtual ring | 0 console errors, 0 failed requests |
+| Phone | Last on-device check | 0.2.75 (code 81) installed and launched on 24 Dec; no JS errors in logcat |
+
+Device note: the phone disconnected from adb before this verification run's
+notification-screen check, so the latest on-device screenshot check could not be
+repeated here. Backend and bundle checks above are current.
+
+Still unverified (need environment): real 07:30/21:00 delivery observation,
+live provider calendar write/decline/race/lost-ack on a test calendar, physical
+ring hardware, partner sandbox bookings/payments, and the full 126-case mapping.
