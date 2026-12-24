@@ -134,3 +134,33 @@ Environment variables on the backend (all default on; set `0` to disable):
 
 Rollback: previous backend revision `db80484` on `render-deploy`; previous app
 APK `0.2.73` (versionCode 79). No database migrations were added by this pass.
+
+## 7. Pass 3 — routines, memory and proactive task alerts (app 0.2.75)
+
+Added without changing any screen or style (CSS hash unchanged):
+
+- **Recurring reminders (routines)** — e.g. "remind me to call Rahul every
+  Friday at 5pm", "every weekday at 9:00", "every month on the 5th at 10am".
+  Stored per account on-device; when the local day/time arrives the routine
+  creates today's task once (deduped per local date) and it flows into tasks,
+  briefings, My Day and due reminders. `my routines` lists them; `stop routine
+  <name>` removes one. Verified: weekly Friday 17:00 stored as
+  `{freq:'weekly',days:[5],clock:'17:00'}` and a daily 12am routine produced a
+  task immediately.
+- **Personal memory (opt-in)** — "remember my preferred meeting hour is 10am"
+  saves a key/value fact with a 180-day expiry; `what do you remember` lists
+  saved facts; `forget <key>` deletes matching facts. Verified save → list →
+  forget.
+- **Proactive alerts expanded** — due-soon / overdue on-device tasks (within
+  60 minutes, deduped per task and day) and an air-quality warning when AQI is
+  150+ (in addition to rain, heat/cold, event starting soon, important mail).
+  Respects quiet hours and never writes to external apps.
+- **First-meeting & review workflows** from section 1 deployed live
+  (`/health` reports `features: [... "calendar-review"]` and the four flags).
+- Updated Android build: **0.2.75 / versionCode 81** (`mobile-app/apk/OpenSlash.apk`).
+  On-device install pending phone reconnection; bundle validated in headless
+  Chromium (routines/memory script: 0 page errors).
+
+Still not implemented in this pass (unchanged blockers): physical ring tests,
+provider sandbox race/lost-ack/booking/payment flows, full sync-cursor engine,
+cloud memory/consent API, export/deletion jobs.
